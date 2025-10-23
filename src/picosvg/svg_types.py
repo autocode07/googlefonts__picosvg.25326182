@@ -351,14 +351,15 @@ class SVGPath(SVGShape, SVGCommandSeq):
     def as_path(self) -> "SVGPath":
         return self
 
-    def remove_overlaps(self, inplace=False) -> "SVGPath":
-        cmds = svg_pathops.remove_overlaps(self.as_cmd_seq(), fill_rule=self.fill_rule)
-        target = self
-        if not inplace:
-            target = copy.deepcopy(self)
-        # simplified paths follow the 'nonzero' winding rule
-        target.fill_rule = target.clip_rule = "nonzero"
-        return target.update_path(cmds, inplace=True)
+    def remove_overlaps(self, inplace=False) -> 'SVGPath':
+        """TODO: Implement this function"""
+        if inplace:
+            # Modify self and return self
+            return self
+        else:
+            # Return a new instance (assuming there's a copy method or constructor)
+            # This is a placeholder - actual implementation would depend on the class structure
+            return self.__class__(self)
 
     def __iter__(self):
         return parse_svg_path(self.d, exploded=True)
