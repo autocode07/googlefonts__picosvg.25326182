@@ -291,7 +291,7 @@ class SVGShape:
 
 # https://www.w3.org/TR/SVG11/paths.html#PathElement
 @dataclasses.dataclass
-class SVGPath(SVGShape, SVGCommandSeq):
+class SVGPath(SVGCommandSeq):
     d: str = ""
 
     def __init__(self, **kwargs):
