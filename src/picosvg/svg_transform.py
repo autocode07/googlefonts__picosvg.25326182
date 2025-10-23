@@ -81,7 +81,9 @@ class Affine2D(NamedTuple):
         )
 
     def matrix(self, a, b, c, d, e, f):
-        return Affine2D.product(Affine2D(a, b, c, d, e, f), self)
+        """TODO: Implement this function"""
+        new_matrix = Affine2D(a, b, c, d, e, f)
+        return Affine2D.product(self, new_matrix)
 
     # https://www.w3.org/TR/SVG11/coords.html#TranslationDefined
     def translate(self, tx, ty=0):
