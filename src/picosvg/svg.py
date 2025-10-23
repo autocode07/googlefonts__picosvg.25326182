@@ -175,7 +175,6 @@ class SVG:
             if el.tag not in _SHAPE_CLASSES:
                 continue
             elements.append((el, (from_element(el),)))
-        self.elements = elements
         return self.elements
 
     def _set_element(self, idx: int, el: etree.Element, shapes: Tuple[SVGShape, ...]):
