@@ -767,22 +767,9 @@ class SVGRadialGradient:
     spreadMethod: str = "pad"
 
     @staticmethod
-    def from_element(el, view_box) -> "SVGRadialGradient":
-        self = SVGRadialGradient()
-        width, height = _parse_common_gradient_parts(self, el, view_box)
-
-        self.cx = number_or_percentage(el.attrib.get("cx", "50%"), width)
-        self.cy = number_or_percentage(el.attrib.get("cy", "50%"), height)
-        self.r = number_or_percentage(el.attrib.get("r", "50%"), width)
-
-        raw_fx = el.attrib.get("fx")
-        self.fx = number_or_percentage(raw_fx, width) if raw_fx is not None else self.cx
-        raw_fy = el.attrib.get("fy")
-        self.fy = (
-            number_or_percentage(raw_fy, height) if raw_fy is not None else self.cy
-        )
-        self.fr = number_or_percentage(el.attrib.get("fr", "0%"), width)
-        return self
+    def from_element(el, view_box) -> 'SVGRadialGradient':
+        """TODO: Implement this function"""
+        return SVGRadialGradient.from_element(el, view_box)
 
 
 def union(shapes: Iterable[SVGShape]) -> SVGPath:
