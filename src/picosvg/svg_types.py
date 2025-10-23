@@ -671,14 +671,6 @@ class SVGRect(SVGShape):
     rx: float = 0
     ry: float = 0
 
-    def __post_init__(self):
-        if not self.rx:
-            self.rx = self.ry
-        if not self.ry:
-            self.ry = self.rx
-        self.rx = min(self.rx, self.width / 2)
-        self.ry = min(self.ry, self.height / 2)
-
     def as_path(self) -> SVGPath:
         *shape_fields, x, y, w, h, rx, ry = dataclasses.astuple(self)
         path = SVGPath()
