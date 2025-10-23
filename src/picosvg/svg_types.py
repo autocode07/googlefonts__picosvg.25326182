@@ -663,7 +663,7 @@ class SVGPolyline(SVGShape):
 
 # https://www.w3.org/TR/SVG11/shapes.html#RectElement
 @dataclasses.dataclass
-class SVGRect(SVGShape):
+class SVGRect():
     x: float = 0
     y: float = 0
     width: float = 0
