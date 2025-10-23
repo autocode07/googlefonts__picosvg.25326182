@@ -130,11 +130,8 @@ def path_segment(cmd, *args):
     return cmd + " ".join(combined_args)
 
 
-def parse_css_declarations(
-    style: str,
-    output: MutableMapping[str, Any],
-    property_names: Optional[Container[str]] = None,
-) -> str:
+def parse_css_declarations(style: str, output: MutableMapping[str, Any],
+    property_names: Optional[Container[str]]=None) ->str:
     """Parse CSS declaration list into {property: value} dict.
 
     Args:
@@ -154,15 +151,41 @@ def parse_css_declarations(
     https://www.w3.org/TR/SVG/styling.html#ElementSpecificStyling
     https://www.w3.org/TR/2013/REC-css-style-attr-20131107/#syntax
     """
+    if not style.strip():
+        return ""
+    
     unparsed = []
-    for declaration in style.split(";"):
-        if declaration.count(":") == 1:
-            property_name, value = declaration.split(":")
-            property_name = property_name.strip()
-            if property_names is None or property_name in property_names:
-                output[property_name] = value.strip()
-            else:
-                unparsed.append(declaration.strip())
-        elif declaration.strip():
-            raise ValueError("Invalid CSS declaration syntax: {declaration}")
-    return "; ".join(unparsed) + ";" if unparsed else ""
+    declarations = style.split(';')
+    
+    for declaration in declarations:
+        declaration = declaration.strip()
+        if not declaration:
+            continue
+            
+        if ':' not in declaration:
+            if declaration:
+                unparsed.append(declaration)
+            continue
+            
+        # Split on first colon only
+        parts = declaration.split(':', 1)
+        if len(parts) != 2:
+            unparsed.append(declaration)
+            continue
+            
+        property_name = parts[0].strip()
+        value = parts[1].strip()
+        
+        if not property_name or not value:
+            unparsed.append(declaration)
+            continue
+            
+        # If property_names filter is provided, check if this property should be parsed
+        if property_names is not None and property_name not in property_names:
+            unparsed.append(declaration)
+            continue
+            
+        # Store the parsed property
+        output[property_name] = value
+    
+    return '; '.join(unparsed)
