@@ -672,33 +672,81 @@ class SVGRect(SVGShape):
     ry: float = 0
 
     def __post_init__(self):
-        if not self.rx:
-            self.rx = self.ry
-        if not self.ry:
+        """Validate and normalize rectangle parameters"""
+        # Ensure width and height are non-negative
+        self.width = max(0, self.width)
+        self.height = max(0, self.height)
+        
+        # Handle rx and ry according to SVG spec
+        # If one is specified and the other is 0, use the specified value for both
+        if self.rx > 0 and self.ry == 0:
             self.ry = self.rx
-        self.rx = min(self.rx, self.width / 2)
-        self.ry = min(self.ry, self.height / 2)
+        elif self.ry > 0 and self.rx == 0:
+            self.rx = self.ry
+            
+        # Clamp rx and ry to half the width and height respectively
+        self.rx = min(self.rx, self.width / 2) if self.width > 0 else 0
+        self.ry = min(self.ry, self.height / 2) if self.height > 0 else 0
 
     def as_path(self) -> SVGPath:
-        *shape_fields, x, y, w, h, rx, ry = dataclasses.astuple(self)
-        path = SVGPath()
-        path.M(x + rx, y)
-        path.H(x + w - rx)
-        if rx > 0:
-            path.A(rx, ry, x + w, y + ry)
-        path.V(y + h - ry)
-        if rx > 0:
-            path.A(rx, ry, x + w - rx, y + h)
-        path.H(x + rx)
-        if rx > 0:
-            path.A(rx, ry, x, y + h - ry)
-        path.V(y + ry)
-        if rx > 0:
-            path.A(rx, ry, x + rx, y)
-        path.end()
-        path._copy_common_fields(*shape_fields)
-
-        return path
+        """Convert rectangle to SVGPath"""
+        if self.width <= 0 or self.height <= 0:
+            return SVGPath([])
+        
+        commands = []
+        
+        if self.rx <= 0 and self.ry <= 0:
+            # Simple rectangle without rounded corners
+            commands.extend([
+                SVGPathMoveTo(self.x, self.y),
+                SVGPathLineTo(self.x + self.width, self.y),
+                SVGPathLineTo(self.x + self.width, self.y + self.height),
+                SVGPathLineTo(self.x, self.y + self.height),
+                SVGPathClosePath()
+            ])
+        else:
+            # Rounded rectangle
+            rx, ry = self.rx, self.ry
+            x, y, w, h = self.x, self.y, self.width, self.height
+            
+            # Start at top-left corner (after the rounded part)
+            commands.append(SVGPathMoveTo(x + rx, y))
+            
+            # Top edge
+            if w > 2 * rx:
+                commands.append(SVGPathLineTo(x + w - rx, y))
+            
+            # Top-right corner
+            if rx > 0 and ry > 0:
+                commands.append(SVGPathArc(rx, ry, 0, False, True, x + w, y + ry))
+            
+            # Right edge
+            if h > 2 * ry:
+                commands.append(SVGPathLineTo(x + w, y + h - ry))
+            
+            # Bottom-right corner
+            if rx > 0 and ry > 0:
+                commands.append(SVGPathArc(rx, ry, 0, False, True, x + w - rx, y + h))
+            
+            # Bottom edge
+            if w > 2 * rx:
+                commands.append(SVGPathLineTo(x + rx, y + h))
+            
+            # Bottom-left corner
+            if rx > 0 and ry > 0:
+                commands.append(SVGPathArc(rx, ry, 0, False, True, x, y + h - ry))
+            
+            # Left edge
+            if h > 2 * ry:
+                commands.append(SVGPathLineTo(x, y + ry))
+            
+            # Top-left corner
+            if rx > 0 and ry > 0:
+                commands.append(SVGPathArc(rx, ry, 0, False, True, x + rx, y))
+            
+            commands.append(SVGPathClosePath())
+        
+        return SVGPath(commands)
 
 
 def _get_gradient_units_relative_scale(grad_el, view_box):
