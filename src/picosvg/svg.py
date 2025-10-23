@@ -201,9 +201,6 @@ class SVG:
     def tolerance(self):
         return self._default_tolerance()
 
-    def shapes(self):
-        return tuple(shape for (_, shapes) in self._elements() for shape in shapes)
-
     def absolute(self, inplace=False):
         """Converts all basic shapes to their equivalent path."""
         if not inplace:
@@ -302,19 +299,6 @@ class SVG:
 
         for old_el, new_el in swaps:
             old_el.getparent().replace(old_el, new_el)
-
-    def resolve_use(self, inplace=False):
-        """Instantiate reused elements.
-
-        https://www.w3.org/TR/SVG11/struct.html#UseElement"""
-        if not inplace:
-            svg = SVG(copy.deepcopy(self.svg_root))
-            svg.resolve_use(inplace=True)
-            return svg
-
-        self._update_etree()
-        self._resolve_use(self.svg_root)
-        return self
 
     def _resolve_clip_path(self, clip_path_url):
         clip_path_el = self.resolve_url(clip_path_url, "clipPath")
@@ -462,24 +446,6 @@ class SVG:
             old_id = old_clip_path.attrib["id"]
             if not self.xpath(f'//svg:*[@clip-path="url(#{old_id})"]'):
                 old_clip_path.getparent().remove(old_clip_path)
-
-    def _compute_clip_path(self, el):
-        """Resolve clip path for element, including inherited clipping.
-
-        None if there is no clipping.
-
-        https://www.w3.org/TR/SVG11/masking.html#EstablishingANewClippingPath
-        """
-        clip_paths = []
-        while el is not None:
-            clip_url = el.attrib.get("clip-path", None)
-            if clip_url:
-                clip_paths.append(self._resolve_clip_path(clip_url))
-            el = el.getparent()
-
-        if not clip_paths:
-            return None
-        return self._combine_clip_paths(clip_paths)
 
     def ungroup(self, inplace=False):
         if not inplace:
@@ -701,26 +667,6 @@ class SVG:
             _del_attrs(el, *names)
 
         return self
-
-    def _select_gradients(self):
-        return self.xpath(" | ".join(f"//svg:{tag}" for tag in _GRADIENT_CLASSES))
-
-    def _collect_gradients(self, inplace=False):
-        if not inplace:
-            svg = SVG(copy.deepcopy(self.svg_root))
-            svg._collect_gradients(inplace=False)
-            return svg
-
-        # Collect gradients; remove other defs
-        defs = etree.Element(f"{{{svgns()}}}defs", nsmap=self.svg_root.nsmap)
-        for gradient in self._select_gradients():
-            gradient.getparent().remove(gradient)
-            defs.append(gradient)
-
-        for def_el in [e for e in self.xpath("//svg:defs")]:
-            def_el.getparent().remove(def_el)
-
-        self.svg_root.insert(0, defs)
 
     def _apply_gradient_translation(self, inplace=False):
         if not inplace:
