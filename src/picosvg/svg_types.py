@@ -690,8 +690,6 @@ class SVGRect(SVGShape):
         if rx > 0:
             path.A(rx, ry, x + w - rx, y + h)
         path.H(x + rx)
-        if rx > 0:
-            path.A(rx, ry, x, y + h - ry)
         path.V(y + ry)
         if rx > 0:
             path.A(rx, ry, x + rx, y)
