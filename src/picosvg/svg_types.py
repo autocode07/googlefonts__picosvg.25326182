@@ -517,17 +517,6 @@ class SVGPath(SVGShape, SVGCommandSeq):
             end_pt = Point(end_x, end_y)
 
             result = []
-            for p1, p2, target in arc_to_cubic(
-                curr_pos, rx, ry, x_rotation, large, sweep, end_pt
-            ):
-                x, y = target
-                if p1 is not None:
-                    assert p2 is not None
-                    x1, y1 = p1
-                    x2, y2 = p2
-                    result.append(("C", (x1, y1, x2, y2, x, y)))
-                else:
-                    result.append(("L", (x, y)))
 
             return tuple(result)
 
