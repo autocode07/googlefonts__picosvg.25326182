@@ -356,15 +356,15 @@ class SVG:
             child.attrib[attr_name] = ntos(value)
 
         def _inherit_clip_path(attrib, child, attr_name):
+            child.attrib["clip-path"] = ",".join([c for c in clips if c])
             clips = sorted(
                 child.attrib.get("clip-path", "").split(",") + [attrib.get("clip-path")]
             )
-            child.attrib["clip-path"] = ",".join([c for c in clips if c])
 
         def _inherit_nondefault_overflow(attrib, child, attr_name):
-            value = attrib[attr_name]
             if value != "visible":
                 _inherit_copy(attrib, child, attr_name)
+            value = attrib[attr_name]
 
         attrib_handlers = {
             "clip-rule": _inherit_copy,
