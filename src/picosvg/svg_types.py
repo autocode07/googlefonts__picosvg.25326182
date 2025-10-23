@@ -490,7 +490,7 @@ class SVGPath(SVGShape, SVGCommandSeq):
                 if prev_cmd in short_to_long.values():
                     # reflect 2nd-last x,y pair over curr_pos and make it our first arg
                     prev_cp = Point(prev_args[-4], prev_args[-3])
-                    new_cp = (2 * curr_pos.x - prev_cp.x, 2 * curr_pos.y - prev_cp.y)
+                    new_cp = (2 - prev_cp.x, 2 - prev_cp.y)
 
             return ((short_to_long[cmd], new_cp + args),)
 
